@@ -15,8 +15,13 @@ Matnni ekranda o'qib turib video yozish uchun ilova. Videoga hech qanday belgi (
 3. Bosh ekranda **Suflyor** paydo bo'ladi. O'chirish: Sozlamalar → Umumiy → VPN va qurilma boshqaruvi → Suflyor → Profilni o'chirish.
 
 ## Imkoniyatlar
-- Matnlar kutubxonasi, so'z soni va taxminiy davomiylik
-- Matn kameraga yaqin, tepada aylanadi; tezlik va shriftni yozish paytida o'zgartirish
-- 720p / 1080p / 4K, 30/60 kadr/s, vertikal 9:16 yoki gorizontal 16:9
+- Format: 9:16, 16:9, 1:1, 4:5, 3:4 — video aynan shu nisbatda yoziladi
+- Kadr: "Kesib to'ldirish" yoki "Butun kadr (kesmasdan)"
+- Sifat: 720p / 1080p / 4K, 30 yoki 60 kadr/s; ekranda chiqadigan video o'lchami ko'rinib turadi
+- Yaqinlashtirish (zoom), orqa kamerada chiroq
+- Yozishni pauza qilib davom ettirish
+- Matnlar kutubxonasi, fayldan (.txt) yuklash, joylashtirish
+- Matn rangi, o'lchami, tezligi, qatorlar oralig'i, o'qilgan qatorlarni xiralashtirish, ko'zgu rejimi
+- Selfi videoni ko'zgudagidek saqlash (ixtiyoriy)
 - Videolar ilova ichida saqlanadi; "Rasmlarga saqlash / Telegram'ga yuborish"
 - Internetsiz ishlaydi (birinchi ochilgandan keyin)

@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/suflyor-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#0e1013;--card:#181b20;--card2:#22262d;--line:#2c313a;--ink:#f3f3f1;--mut:#9aa1ab;--acc:#ff4d3d;--ok:#2fbf71;--warn:#f5b83d}
+:root{--bg:#0e1013;--card:#181b20;--card2:#22262d;--line:#2c313a;--ink:#f3f3f1;--mut:#9aa1ab;--acc:#ff4d3d;--ok:#2fbf71}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -47,11 +47,12 @@ h2{font-size:20px;margin:0}
 .row{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
 .row button{min-height:38px;font-size:14px;padding:0 12px}
 .empty{background:var(--card);border-radius:16px;padding:22px;text-align:center;color:var(--mut)}
-.vid{background:var(--card);border-radius:16px;padding:10px;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
-.vid video{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#000}
+.vid{background:var(--card);border-radius:16px;padding:10px;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;cursor:pointer}
+.vid video{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#000;pointer-events:none}
 .vid b{display:block;font-size:15px}
 .hint{background:#1d2a22;border:1px solid #2b4434;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:14px}
 .hint b{color:#7fe0a6}
+.hint a{color:#7fe0a6;font-weight:700}
 </style>
 <section id="home" class="view">
  <div class="top">
@@ -65,19 +66,27 @@ h2{font-size:20px;margin:0}
  </div>
  <div id="paneV" class="hide"><div id="vList" class="list"></div>
   <p class="mut small">Videolar faqat shu telefonda saqlanadi. Muhimlarini "Rasmlarga saqlash" orqali galereyaga o'tkazib qo'ying.</p></div>
- <div id="iosHint" class="hint hide"><b>Ilova qilib o'rnating:</b> Safari'da pastdagi <b>Ulashish</b> (□↑) tugmasini bosing → <b>"Bosh ekranga qo'shish"</b>. Shunda Suflyor oddiy ilova kabi ochiladi.<br>Yoki: <a href="Suflyor.mobileconfig" style="color:#7fe0a6;font-weight:700">o'rnatish faylini yuklab oling</a> → Sozlamalar → "Profil yuklandi" → O'rnatish.</div>
+ <div id="iosHint" class="hint hide"><b>Ilova qilib o'rnating:</b> Safari'da <b>Ulashish</b> (□↑) → <b>"Bosh ekranga qo'shish"</b>.<br>Yoki: <a href="Suflyor.mobileconfig">o'rnatish faylini yuklab oling</a> → Sozlamalar → "Profil yuklandi" → O'rnatish.</div>
 </section>
 
 <!-- ============ MATN TAHRIRLASH ============ -->
 <style>
-#edit textarea{width:100%;min-height:52vh;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;line-height:1.5;resize:vertical}
-#eTitle{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);font-size:24px;font-weight:700;padding:8px 0;margin:8px 0 12px;border-radius:0}
+#edit textarea{width:100%;min-height:50vh;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;line-height:1.5;resize:vertical}
+#eTitle{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);font-size:24px;font-weight:700;padding:8px 0;margin:8px 0 10px;border-radius:0}
 .bar2{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tools button{min-height:38px;font-size:14px;padding:0 12px}
 .stats{display:flex;gap:14px;font-size:13px;color:var(--mut)}
 </style>
 <section id="edit" class="view hide">
  <div class="bar2" style="margin:0"><button id="eBack">‹ Orqaga</button><button id="eGo" class="pri">● Yozishga o'tish</button></div>
  <input id="eTitle" placeholder="Sarlavha" maxlength="80">
+ <div class="tools">
+  <button id="ePaste">📋 Joylashtirish</button>
+  <button id="eFile">📄 Fayldan (.txt)</button>
+  <button id="eClear">Tozalash</button>
+  <input id="eFileIn" type="file" accept=".txt,.md,text/plain" class="hide">
+ </div>
  <textarea id="eText" placeholder="Nutqingiz matnini shu yerga yozing yoki joylashtiring.
 
 Maslahat: bo'sh qator — nafas olish uchun pauza."></textarea>
@@ -87,82 +96,98 @@ Maslahat: bo'sh qator — nafas olish uchun pauza."></textarea>
 <!-- ============ SOZLAMALAR ============ -->
 <style>
 #sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
-#sheet .in{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
-.grp{margin:14px 0 6px;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.3px}
+#sheet .in{width:100%;max-width:640px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.grp{margin:16px 0 4px;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.3px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .opt label{flex:1}
 .opt output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
 .opt input[type=range]{width:46%;accent-color:var(--acc)}
-.opt select{background:var(--card2);border:0;border-radius:10px;min-height:40px;padding:0 10px;max-width:56%}
-.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;cursor:pointer}
+.opt select{background:var(--card2);border:0;border-radius:10px;min-height:40px;padding:0 10px;max-width:58%;font-size:16px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none;cursor:pointer;margin:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
 .sw:checked{background:var(--ok)}.sw:checked::after{left:23px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;background:var(--card2)}
+.chips button.on{background:var(--acc);color:#fff;font-weight:700}
 </style>
 <div id="sheet" class="hide"><div class="in">
  <div class="bar2" style="margin:0 0 4px"><h2>Sozlamalar</h2><button id="sClose" class="pri">Tayyor</button></div>
+ <div class="grp">VIDEO</div>
+ <div class="opt"><label>Nisbat (format)</label><div class="chips" id="arChips"></div></div>
+ <div class="opt"><label for="o_fit">Kadr</label><select id="o_fit"><option value="crop">Kesib to'ldirish</option><option value="full">Butun kadr (kesmasdan)</option></select></div>
+ <div class="opt"><label for="o_res">Sifat</label><select id="o_res"><option value="720">720p</option><option value="1080">1080p Full HD</option><option value="2160">4K (yangi iPhone'lar)</option></select></div>
+ <div class="opt"><label for="o_fps">Kadr tezligi</label><select id="o_fps"><option value="30">30 kadr/s</option><option value="60">60 kadr/s</option></select></div>
+ <div class="opt"><label for="o_face">Kamera</label><select id="o_face"><option value="user">Old (selfi)</option><option value="environment">Orqa (eng sifatli)</option></select></div>
+ <div class="opt"><label for="o_smir">Selfi videoni ko'zgudagidek saqlash</label><input type="checkbox" class="sw" id="o_smir"></div>
+ <div class="opt"><label for="o_cd">Boshlashdan oldin sanash</label><select id="o_cd"><option value="0">Yo'q</option><option value="3">3 soniya</option><option value="5">5 soniya</option><option value="10">10 soniya</option></select></div>
+ <div class="opt"><label for="o_ns">Shovqinni kamaytirish</label><input type="checkbox" class="sw" id="o_ns"></div>
  <div class="grp">MATN</div>
  <div class="opt"><label for="o_fs">Shrift o'lchami</label><input type="range" id="o_fs" min="16" max="80"><output id="v_fs"></output></div>
  <div class="opt"><label for="o_sp">Aylanish tezligi</label><input type="range" id="o_sp" min="5" max="200"><output id="v_sp"></output></div>
  <div class="opt"><label for="o_lh">Qatorlar oralig'i</label><input type="range" id="o_lh" min="110" max="200" step="5"><output id="v_lh"></output></div>
- <div class="opt"><label for="o_mg">Yon chekkalar</label><input type="range" id="o_mg" min="8" max="30"><output id="v_mg"></output></div>
+ <div class="opt"><label for="o_mg">Yon chekkalar</label><input type="range" id="o_mg" min="8" max="40"><output id="v_mg"></output></div>
+ <div class="opt"><label for="o_tc">Matn rangi</label><select id="o_tc"><option value="#ffffff">Oq</option><option value="#ffe14d">Sariq</option><option value="#7dffb0">Yashil</option><option value="#8fd3ff">Havorang</option></select></div>
  <div class="opt"><label for="o_al">Tekislash</label><select id="o_al"><option value="center">Markazda</option><option value="left">Chapda</option></select></div>
- <div class="opt"><label for="o_mi">Matnni ko'zgu qilish (teleprompter oynasi uchun)</label><input type="checkbox" class="sw" id="o_mi"></div>
+ <div class="opt"><label for="o_as">Matn yozish bilan birga boshlansin</label><input type="checkbox" class="sw" id="o_as"></div>
+ <div class="opt"><label for="o_mi">Matnni ko'zgu qilish (prompter oynasi uchun)</label><input type="checkbox" class="sw" id="o_mi"></div>
  <div class="grp">EKRAN</div>
  <div class="opt"><label for="o_ph">Matn maydoni balandligi</label><input type="range" id="o_ph" min="25" max="80" step="5"><output id="v_ph"></output></div>
- <div class="opt"><label for="o_dk">Fon qoraligi</label><input type="range" id="o_dk" min="0" max="95" step="5"><output id="v_dk"></output></div>
+ <div class="opt"><label for="o_dk">Matn foni qoraligi</label><input type="range" id="o_dk" min="0" max="95" step="5"><output id="v_dk"></output></div>
+ <div class="opt"><label for="o_fd">O'qilgan qatorlarni xiralashtirish</label><input type="checkbox" class="sw" id="o_fd"></div>
  <div class="opt"><label for="o_gl">O'qish chizig'i</label><input type="checkbox" class="sw" id="o_gl"></div>
  <div class="opt"><label for="o_gr">Kompozitsiya to'ri (3×3)</label><input type="checkbox" class="sw" id="o_gr"></div>
- <div class="grp">KAMERA VA YOZISH</div>
- <div class="opt"><label for="o_face">Kamera</label><select id="o_face"><option value="user">Old (selfi)</option><option value="environment">Orqa (sifatliroq)</option></select></div>
- <div class="opt"><label for="o_res">Sifat</label><select id="o_res"><option value="720">720p</option><option value="1080">1080p Full HD</option><option value="2160">4K</option></select></div>
- <div class="opt"><label for="o_ori">Format</label><select id="o_ori"><option value="v">Vertikal 9:16</option><option value="h">Gorizontal 16:9</option></select></div>
- <div class="opt"><label for="o_fps">Kadr tezligi</label><select id="o_fps"><option value="30">30 kadr/s</option><option value="60">60 kadr/s</option></select></div>
- <div class="opt"><label for="o_cd">Boshlashdan oldin sanash</label><select id="o_cd"><option value="0">Yo'q</option><option value="3">3 soniya</option><option value="5">5 soniya</option><option value="10">10 soniya</option></select></div>
- <div class="opt"><label for="o_ns">Shovqinni kamaytirish</label><input type="checkbox" class="sw" id="o_ns"></div>
- <div class="opt"><label for="o_as">Matn yozish bilan birga boshlansin</label><input type="checkbox" class="sw" id="o_as"></div>
- <p class="mut small">Bluetooth pult yoki klaviatura: Probel — matnni to'xtatish/davom ettirish, ↑/↓ — tezlik, Enter — yozishni boshlash/to'xtatish.</p>
+ <p class="mut small">Bluetooth pult yoki klaviatura: Probel — matnni to'xtatish, ↑/↓ — tezlik, ←/→ — orqaga/oldinga, Enter — yozish.</p>
+ <button id="sReset" style="width:100%;margin-top:6px">Sozlamalarni tiklash</button>
 </div></div>
 
 <!-- ============ YOZISH EKRANI ============ -->
 <style>
-#stage{position:fixed;inset:0;background:#000;overflow:hidden;touch-action:none}
-#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#cam.mir{transform:scaleX(-1)}
-#grid{position:absolute;inset:0;pointer-events:none;background:
- linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.25) 0 calc(33.33% + .5px),transparent 0 calc(66.66% - .5px),rgba(255,255,255,.25) 0 calc(66.66% + .5px),transparent 0),
- linear-gradient(transparent calc(33.33% - .5px),rgba(255,255,255,.25) 0 calc(33.33% + .5px),transparent 0 calc(66.66% - .5px),rgba(255,255,255,.25) 0 calc(66.66% + .5px),transparent 0)}
-#prompt{position:absolute;left:0;right:0;top:0;overflow:hidden;padding-top:env(safe-area-inset-top)}
-#text{font-weight:700;white-space:pre-wrap;will-change:transform;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);padding-bottom:70vh}
-#text.mx{transform-origin:center}
+#stage{position:fixed;inset:0;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.001}
+#cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000}
+#cv.mir{transform:translate(-50%,-50%) scaleX(-1)}
+#grid{position:absolute;pointer-events:none;background:
+ linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.3) 0 calc(33.33% + .5px),transparent 0 calc(66.66% - .5px),rgba(255,255,255,.3) 0 calc(66.66% + .5px),transparent 0),
+ linear-gradient(transparent calc(33.33% - .5px),rgba(255,255,255,.3) 0 calc(33.33% + .5px),transparent 0 calc(66.66% - .5px),rgba(255,255,255,.3) 0 calc(66.66% + .5px),transparent 0)}
+#prompt{position:absolute;left:0;right:0;top:0;overflow:hidden}
+#text{font-weight:700;white-space:pre-wrap;overflow-wrap:break-word;will-change:transform;text-shadow:0 1px 3px rgba(0,0,0,.8);padding-bottom:70vh}
 #gline{position:absolute;left:0;right:0;pointer-events:none;height:0;border-top:2px solid rgba(255,77,61,.75)}
 #gline::before{content:"";position:absolute;left:4px;top:-8px;border:7px solid transparent;border-left:10px solid var(--acc)}
-#hud{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);display:flex;justify-content:space-between;padding:0 10px;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);display:flex;justify-content:space-between;align-items:flex-start;padding:0 10px;pointer-events:none;gap:8px}
 #time{background:rgba(0,0,0,.55);border-radius:8px;padding:2px 10px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
 #time.on{background:var(--acc)}
-#meter{width:6px;height:40px;background:rgba(255,255,255,.2);border-radius:3px;position:relative;overflow:hidden;align-self:start}
+#time.pz{background:#b07a12}
+#badge{pointer-events:auto;background:rgba(0,0,0,.55);border:0;border-radius:8px;padding:2px 10px;min-height:28px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#meter{width:6px;height:40px;background:rgba(255,255,255,.2);border-radius:3px;position:relative;overflow:hidden}
 #meter i{position:absolute;left:0;right:0;bottom:0;background:var(--ok);height:0}
 #prog{position:absolute;left:0;top:0;height:3px;background:var(--acc);width:0}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:140px;font-weight:800;text-shadow:0 4px 24px #000;pointer-events:none}
-#ctl{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7) 45%)}
+#ctl{position:absolute;left:0;right:0;bottom:0;padding:22px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7) 40%)}
 #ctl .r{display:flex;gap:8px;align-items:center;justify-content:center}
 #ctl .r+.r{margin-top:10px}
 #ctl button{background:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);min-width:46px;padding:0 12px;font-size:17px}
-#ctl .lbl{min-width:52px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:#ddd}
-#rec{width:76px;height:76px;border-radius:50%!important;background:#fff!important;padding:0!important;display:grid;place-items:center;margin:0 12px}
+#ctl button.on{background:var(--warn,#f5b83d);color:#000}
+#ctl .lbl{min-width:46px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:#ddd}
+#zr{display:flex;align-items:center;gap:10px;justify-content:center}
+#zr input{width:min(60vw,280px);accent-color:#fff}
+#rec{width:76px;height:76px;border-radius:50%!important;background:#fff!important;padding:0!important;display:grid;place-items:center;margin:0 10px}
 #rec i{display:block;width:58px;height:58px;border-radius:50%;background:var(--acc);transition:all .2s}
 #rec.on i{width:30px;height:30px;border-radius:7px}
-#toast{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:rgba(0,0,0,.75);border-radius:12px;padding:8px 14px;font-size:14px;pointer-events:none;max-width:86%;text-align:center}
+#toast{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:rgba(0,0,0,.8);border-radius:12px;padding:8px 14px;font-size:14px;pointer-events:none;max-width:86%;text-align:center;z-index:5}
 </style>
+<div id="sat" style="position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none"></div>
 <section id="stage" class="hide">
  <video id="cam" autoplay playsinline muted></video>
+ <canvas id="cv" width="1080" height="1920"></canvas>
  <div id="grid" class="hide"></div>
  <div id="prompt"><div id="text"></div></div>
  <div id="gline"></div>
  <div id="prog"></div>
- <div id="hud"><span id="time">00:00</span><span id="meter"><i></i></span></div>
+ <div id="hud"><span id="time">00:00</span><button id="badge" aria-label="Formatni almashtirish">9:16</button><span id="meter"><i></i></span></div>
  <div id="count" class="hide"></div>
  <div id="toast" class="hide"></div>
  <div id="ctl">
+  <div class="r" id="zr"><span class="lbl" id="zl">1.0×</span><input type="range" id="zoom" min="1" max="4" step="0.05" value="1" aria-label="Yaqinlashtirish"><button id="torch" class="hide" aria-label="Chiroq">🔦</button></div>
   <div class="r">
    <button id="fsm" aria-label="Kichikroq shrift">A−</button><span class="lbl" id="fsl"></span><button id="fsp" aria-label="Kattaroq shrift">A+</button>
    <button id="spm" aria-label="Sekinroq">🐢</button><span class="lbl" id="spl"></span><button id="spp" aria-label="Tezroq">🐇</button>
@@ -198,7 +223,7 @@ Maslahat: bo'sh qator — nafas olish uchun pauza."></textarea>
  </div>
 </section>
 
-<!-- ============ OYNA (dialog) ============ -->
+<!-- ============ OYNA ============ -->
 <style>
 #dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
 #dlg .in{background:var(--card);border-radius:18px;padding:18px;max-width:420px;width:100%}
@@ -214,14 +239,17 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const RATIOS=['9:16','16:9','1:1','4:5','3:4'];
 
 /* ---------- Ma'lumotlar ---------- */
-const DEF={fs:36,sp:45,lh:140,mg:16,al:'center',mi:false,ph:45,dk:70,gl:true,gr:false,face:'user',res:'1080',ori:'v',fps:'30',cd:'3',ns:true,as:true};
+const DEF={fs:36,sp:45,lh:140,mg:16,al:'center',mi:false,ph:42,dk:65,gl:true,gr:false,fd:true,tc:'#ffffff',
+ face:'user',res:'1080',ar:'9:16',fit:'crop',fps:'30',cd:'3',ns:true,as:true,smir:false};
 let D={scripts:[],set:{...DEF},cur:null};
-try{const s=JSON.parse(localStorage.getItem('suflyor')||'null');if(s){D=s;D.set={...DEF,...s.set}}}catch(e){}
-try{const old=JSON.parse(localStorage.getItem('tp')||'null');if(old&&old.script&&!D.scripts.length)D.scripts.push(mk('Birinchi matn',old.script))}catch(e){}
-if(!D.scripts.length)D.scripts.push(mk('Namuna matn',"Assalomu alaykum, kanalimga xush kelibsiz!\n\nBugun sizlarga bir muhim mavzu haqida gapirib beraman.\n\nMatn ekranning yuqori qismida, kameraga yaqin joyda aylanadi. Shuning uchun ko'zlaringiz to'g'ri kameraga qaragandek ko'rinadi.\n\nTezlikni pastdagi tugmalar bilan o'zgartiring. Matnga bir marta bossangiz — to'xtaydi, yana bossangiz — davom etadi. Barmoq bilan surib, kerakli joyga qaytishingiz ham mumkin.\n\nYozib bo'lgach, videoni Rasmlarga saqlang yoki to'g'ridan-to'g'ri Telegram'ga yuboring.\n\nE'tiboringiz uchun rahmat!"));
+try{const s=JSON.parse(localStorage.getItem('suflyor')||'null');if(s&&Array.isArray(s.scripts)){D=s;D.set={...DEF,...s.set}}}catch(e){}
+if(!RATIOS.includes(D.set.ar))D.set.ar='9:16';
+if(D.set.ori){D.set.ar=D.set.ori==='h'?'16:9':'9:16';delete D.set.ori}
 function mk(title,text){return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,text,upd:Date.now()}}
+if(!D.scripts.length)D.scripts.push(mk('Namuna matn',"Assalomu alaykum, kanalimga xush kelibsiz!\n\nBugun sizlarga bir muhim mavzu haqida gapirib beraman.\n\nMatn ekranning yuqori qismida, kameraga yaqin joyda aylanadi. Shuning uchun ko'zlaringiz to'g'ri kameraga qaragandek ko'rinadi.\n\nTezlikni pastdagi tugmalar bilan o'zgartiring. Matnga bir marta bossangiz — to'xtaydi, yana bossangiz — davom etadi. Barmoq bilan surib, kerakli joyga qaytishingiz ham mumkin.\n\nYozib bo'lgach, videoni Rasmlarga saqlang yoki to'g'ridan-to'g'ri Telegram'ga yuboring.\n\nE'tiboringiz uchun rahmat!"));
 function save(){try{localStorage.setItem('suflyor',JSON.stringify(D))}catch(e){}}
 const S=D.set;
 const cur=()=>D.scripts.find(s=>s.id===D.cur)||D.scripts[0];
@@ -229,11 +257,11 @@ const cur=()=>D.scripts.find(s=>s.id===D.cur)||D.scripts[0];
 /* ---------- Video ombori (IndexedDB) ---------- */
 let db=null;
 function idb(){return new Promise(r=>{try{const q=indexedDB.open('suflyor',1);q.onupgradeneeded=()=>q.result.createObjectStore('v',{keyPath:'id'});q.onsuccess=()=>{db=q.result;r(db)};q.onerror=()=>r(null)}catch(e){r(null)}})}
-const tx=(m,f)=>new Promise((res,rej)=>{if(!db)return res(null);try{const t=db.transaction('v',m);const st=t.objectStore('v');const q=f(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}});
+const tx=(m,f)=>new Promise((res,rej)=>{if(!db)return res(null);try{const t=db.transaction('v',m);const q=f(t.objectStore('v'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}});
 const vAll=()=>tx('readonly',st=>st.getAll()).then(a=>(a||[]).sort((x,y)=>y.created-x.created)).catch(()=>[]);
-const vPut=o=>tx('readwrite',st=>st.put(o)).catch(()=>{});
+const vPut=o=>tx('readwrite',st=>st.put(o)).then(()=>true).catch(()=>false);
 const vDel=id=>tx('readwrite',st=>st.delete(id)).catch(()=>{});
-let mem=[]; // IndexedDB ishlamasa xotirada
+let mem=[];
 
 /* ---------- Dialog ---------- */
 function ask(msg,yes='Ha'){return new Promise(r=>{$('dMsg').textContent=msg;$('dYes').textContent=yes;$('dlg').classList.remove('hide');
@@ -251,7 +279,6 @@ const fmtDate=t=>{const d=new Date(t);return d.getDate()+'-'+OY[d.getMonth()]+' 
 let tab='S';
 $('tabS').onclick=()=>{tab='S';renderHome()};$('tabV').onclick=()=>{tab='V';renderHome()};
 async function renderHome(){
- thumbs.forEach(u=>URL.revokeObjectURL(u));thumbs=[];
  $('tabS').classList.toggle('on',tab==='S');$('tabV').classList.toggle('on',tab==='V');
  $('paneS').classList.toggle('hide',tab!=='S');$('paneV').classList.toggle('hide',tab!=='V');
  const list=[...D.scripts].sort((a,b)=>b.upd-a.upd);
@@ -261,19 +288,20 @@ async function renderHome(){
   <div class="row"><span class="mut small" style="align-self:center;flex:1">${words(s.text)} so'z · ~${mmss(words(s.text)/130*60)}</span>
   <button data-ed="${s.id}">Tahrirlash</button><button data-cp="${s.id}">Nusxa</button></div></div>`).join(''):'<div class="empty">Hali matn yo\'q</div>';
  const vids=db?await vAll():mem;
+ thumbs.forEach(u=>URL.revokeObjectURL(u));thumbs=[];
  $('vCount').textContent=vids.length?`(${vids.length})`:'';
  $('vList').innerHTML=vids.length?vids.map(v=>`<div class="vid" data-v="${esc(v.id)}"><video muted playsinline preload="metadata" data-src="${esc(v.id)}"></video>
-  <div><b>${esc(v.title||'Video')}</b><span class="mut small">${fmtDate(v.created)} · ${mmss(v.dur||0)} · ${(v.size/1048576).toFixed(1)} MB</span></div></div>`).join(''):'<div class="empty">Yozilgan videolar shu yerda ko\'rinadi</div>';
+  <div><b>${esc(v.title||'Video')}</b><span class="mut small">${fmtDate(v.created)} · ${mmss(v.dur||0)} · ${v.w&&v.h?v.w+'×'+v.h+' · ':''}${(v.size/1048576).toFixed(1)} MB</span></div></div>`).join(''):'<div class="empty">Yozilgan videolar shu yerda ko\'rinadi</div>';
  for(const el of $('vList').querySelectorAll('video[data-src]')){const v=vids.find(x=>x.id===el.dataset.src);if(v){const u=URL.createObjectURL(v.blob);el.src=u+'#t=0.5';thumbs.push(u)}}
 }
 $('sList').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.go){D.cur=b.dataset.go;save();startStage()}
  if(b.dataset.ed){D.cur=b.dataset.ed;save();openEdit()}
- if(b.dataset.cp){const s=D.scripts.find(x=>x.id===b.dataset.cp);const n=mk(s.title+' (nusxa)',s.text);D.scripts.push(n);save();renderHome()}
+ if(b.dataset.cp){const s=D.scripts.find(x=>x.id===b.dataset.cp);D.scripts.push(mk(s.title+' (nusxa)',s.text));save();renderHome()}
 };
 $('vList').onclick=async e=>{const c=e.target.closest('[data-v]');if(!c)return;const vids=db?await vAll():mem;const v=vids.find(x=>x.id===c.dataset.v);if(v)openResult(v)};
-$('newS').onclick=()=>{const n=mk('',' ');n.text='';D.scripts.push(n);D.cur=n.id;save();openEdit()};
+$('newS').onclick=()=>{const n=mk('','');D.scripts.push(n);D.cur=n.id;save();openEdit()};
 $('hSet').onclick=()=>openSheet();
 if(isIOS&&!standalone)$('iosHint').classList.remove('hide');
 
@@ -282,78 +310,175 @@ function openEdit(){const s=cur();$('eTitle').value=s.title;$('eText').value=s.t
 function stat(){const w=words($('eText').value);$('eWords').textContent=w+" so'z";$('eDur').textContent='~'+mmss(w/130*60)+' daqiqa'}
 let et=null;
 function persist(){const s=cur();s.title=$('eTitle').value.trim();s.text=$('eText').value;s.upd=Date.now();save()}
-for(const id of['eTitle','eText'])$(id).addEventListener('input',()=>{stat();clearTimeout(et);et=setTimeout(persist,300)});
+const edited=()=>{stat();clearTimeout(et);et=setTimeout(persist,300)};
+for(const id of['eTitle','eText'])$(id).addEventListener('input',edited);
+function insertText(t){const ta=$('eText');const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+t+ta.value.slice(b);edited()}
+$('ePaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t)insertText(t)}catch(e){$('eText').focus();toastEdit("Joylashtirish uchun matn maydoniga uzoq bosib \"Joylashtirish\" ni tanlang")}};
+$('eFile').onclick=()=>$('eFileIn').click();
+$('eFileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();$('eText').value=t;if(!$('eTitle').value)$('eTitle').value=f.name.replace(/\.[^.]+$/,'');edited()}catch(err){}e.target.value=''};
+$('eClear').onclick=async()=>{if($('eText').value&&await ask("Matn to'liq tozalansinmi?","Tozalash")){$('eText').value='';edited()}};
+function toastEdit(m){$('eDur').textContent=m}
 $('eBack').onclick=()=>{persist();const s=cur();if(!s.title&&!s.text.trim()){D.scripts=D.scripts.filter(x=>x!==s);save()}show('home')};
 $('eGo').onclick=()=>{persist();if(!cur().title){cur().title=(cur().text.trim().split('\n')[0]||'Matn').slice(0,40);save()}startStage()};
 $('eDel').onclick=async()=>{if(await ask("Bu matn o'chirilsinmi?","O'chirish")){D.scripts=D.scripts.filter(x=>x.id!==cur().id);save();show('home')}};
 
 /* ---------- Sozlamalar ---------- */
 const RANGES={fs:v=>v,sp:v=>v,lh:v=>(v/100).toFixed(2),mg:v=>v,ph:v=>v+'%',dk:v=>v+'%'};
-const SW=['mi','gl','gr','ns','as'],SEL=['al','face','res','ori','fps','cd'];
-function fillSheet(){for(const k in RANGES){$('o_'+k).value=S[k];$('v_'+k).textContent=RANGES[k](S[k])}SW.forEach(k=>$('o_'+k).checked=!!S[k]);SEL.forEach(k=>$('o_'+k).value=S[k])}
+const SW=['mi','gl','gr','ns','as','fd','smir'],SEL=['al','face','res','fit','fps','cd','tc'];
+const CAM_KEYS=['face','res','fps','ns'];
+function fillSheet(){
+ for(const k in RANGES){$('o_'+k).value=S[k];$('v_'+k).textContent=RANGES[k](S[k])}
+ SW.forEach(k=>$('o_'+k).checked=!!S[k]);SEL.forEach(k=>$('o_'+k).value=S[k]);
+ $('arChips').innerHTML=RATIOS.map(r=>`<button data-ar="${r}" class="${r===S.ar?'on':''}">${r}</button>`).join('');
+}
 let camDirty=false;
 for(const k in RANGES)$('o_'+k).addEventListener('input',e=>{S[k]=+e.target.value;$('v_'+k).textContent=RANGES[k](S[k]);save();applyLook()});
-SW.forEach(k=>$('o_'+k).addEventListener('change',e=>{S[k]=e.target.checked;save();applyLook();if(k==='ns')camDirty=true}));
-SEL.forEach(k=>$('o_'+k).addEventListener('change',e=>{S[k]=e.target.value;save();applyLook();if(['face','res','ori','fps'].includes(k))camDirty=true}));
-function openSheet(){fillSheet();camDirty=false;$('sheet').classList.remove('hide')}
+SW.forEach(k=>$('o_'+k).addEventListener('change',e=>{S[k]=e.target.checked;save();applyLook();setupCanvas();if(CAM_KEYS.includes(k))camDirty=true}));
+SEL.forEach(k=>$('o_'+k).addEventListener('change',e=>{S[k]=e.target.value;save();applyLook();setupCanvas();if(CAM_KEYS.includes(k))camDirty=true}));
+$('arChips').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;if(recording())return;S.ar=b.dataset.ar;save();fillSheet();setupCanvas()};
+$('sReset').onclick=async()=>{if(!await ask("Barcha sozlamalar boshlang'ich holatga qaytsinmi?","Tiklash"))return;Object.assign(S,DEF);save();fillSheet();applyLook();setupCanvas();camDirty=true};
+function openSheet(){fillSheet();camDirty=false;$('sheet').classList.remove('hide');
+ const locked=recording();['o_res','o_fps','o_face','o_ns','o_fit','o_smir'].forEach(i=>$(i).disabled=locked);}
 $('sClose').onclick=async()=>{$('sheet').classList.add('hide');if(camDirty&&!$('stage').classList.contains('hide')&&!recording())await openCam().catch(camErr)};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sClose').onclick()};
 
 /* ---------- Kamera ---------- */
-let stream=null,actx=null,an=null,msrc=null,meterRaf=0;
+let stream=null,actx=null,msrc=null,meterRaf=0,hwZoom=null,torchOn=false;
+const cam=$('cam'),cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
 async function openCam(){
  stopCam();
- const h=+S.res,w=Math.round(h*16/9),fps=+S.fps;
- const size=S.ori==='v'?{width:{ideal:h},height:{ideal:w}}:{width:{ideal:w},height:{ideal:h}};
+ // Muhim: o'lchamni doim "yotiq" (landshaft) ko'rinishda so'raymiz. iPhone telefon tik turganda o'zi aylantirib beradi.
+ // Tik o'lchamda so'ralsa iPhone past sifatli (640×480) rejimga tushib qoladi.
+ const L={720:[1280,720],1080:[1920,1080],2160:[3840,2160]}[S.res]||[1920,1080];
  const audio={echoCancellation:!!S.ns,noiseSuppression:!!S.ns,autoGainControl:true};
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:S.face},...size,frameRate:{ideal:fps}},audio})}
- catch(e){if(e.name==='OverconstrainedError')stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.face},audio});else throw e}
- $('cam').srcObject=stream;
- $('cam').classList.toggle('mir',S.face==='user');
- try{await $('cam').play()}catch(e){}
- startMeter();
+ const v={facingMode:{ideal:S.face},width:{ideal:L[0]},height:{ideal:L[1]},frameRate:{ideal:+S.fps}};
+ try{stream=await navigator.mediaDevices.getUserMedia({video:v,audio})}
+ catch(e){
+  if(e.name==='NotAllowedError'||e.name==='SecurityError')throw e;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.face},audio})}
+  catch(e2){if(e2.name==='NotFoundError'||e2.name==='NotReadableError'){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.face},audio:false});toast("Mikrofon topilmadi — video ovozsiz yoziladi",4000)}else throw e2}
+ }
+ cam.srcObject=stream;
+ try{await cam.play()}catch(e){}
+ await new Promise(r=>{if(cam.videoWidth)return r();const t=setTimeout(r,2500);cam.addEventListener('loadedmetadata',()=>{clearTimeout(t);r()},{once:true})});
+ setupTrackCaps();
+ setupCanvas();
+ startDraw();
+ if(stream.getAudioTracks().length)startMeter();else $('meter').classList.add('hide');
 }
-function stopCam(){cancelAnimationFrame(meterRaf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+function stopCam(){stopDraw();cancelAnimationFrame(meterRaf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;torchOn=false}
+function setupTrackCaps(){
+ const t=stream&&stream.getVideoTracks()[0];let caps={};try{caps=t.getCapabilities?t.getCapabilities():{}}catch(e){}
+ hwZoom=caps.zoom&&caps.zoom.max>caps.zoom.min?caps.zoom:null;
+ const z=$('zoom');
+ if(hwZoom){z.min=hwZoom.min;z.max=Math.min(hwZoom.max,10);z.step=hwZoom.step||0.1;let cz=1;try{cz=t.getSettings().zoom||hwZoom.min}catch(e){}z.value=Math.max(hwZoom.min,Math.min(cz,z.max))}
+ else{z.min=1;z.max=4;z.step=0.05;z.value=1}
+ dz=hwZoom?1:+z.value;$('zl').textContent=(+z.value).toFixed(1)+'×';
+ $('torch').classList.toggle('hide',!caps.torch);$('torch').classList.remove('on');
+}
+let dz=1;
+$('zoom').addEventListener('input',e=>{
+ const val=+e.target.value;$('zl').textContent=val.toFixed(1)+'×';
+ if(hwZoom){const t=stream&&stream.getVideoTracks()[0];t&&t.applyConstraints({advanced:[{zoom:val}]}).catch(()=>{})}else dz=val;
+});
+$('torch').onclick=()=>{const t=stream&&stream.getVideoTracks()[0];if(!t)return;torchOn=!torchOn;t.applyConstraints({advanced:[{torch:torchOn}]}).then(()=>$('torch').classList.toggle('on',torchOn)).catch(()=>{torchOn=false;toast("Chiroqni yoqib bo'lmadi")})};
 function startMeter(){
  try{
   if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==='suspended')actx.resume().catch(()=>{});
   try{msrc&&msrc.disconnect()}catch(e){}
-  const src=msrc=actx.createMediaStreamSource(stream);an=actx.createAnalyser();an.fftSize=512;src.connect(an);
-  const buf=new Uint8Array(an.fftSize);const bar=$('meter').firstElementChild;
+  msrc=actx.createMediaStreamSource(stream);const an=actx.createAnalyser();an.fftSize=512;msrc.connect(an);
+  const buf=new Uint8Array(an.fftSize);const bar=$('meter').firstElementChild;$('meter').classList.remove('hide');
   const f=()=>{an.getByteTimeDomainData(buf);let m=0;for(const x of buf)m=Math.max(m,Math.abs(x-128));const p=Math.min(100,m/128*180);bar.style.height=p+'%';bar.style.background=p>92?'#ff4d3d':p>60?'#f5b83d':'#2fbf71';meterRaf=requestAnimationFrame(f)};f();
  }catch(e){$('meter').classList.add('hide')}
 }
 function camErr(e){
- const m=e&&e.name==='NotAllowedError'
-  ?(isIOS?"Kameraga ruxsat berilmadi. iPhone: Sozlamalar → Safari → Kamera va Mikrofon → \"So'rash\" yoki \"Ruxsat\". So'ng sahifani yangilang.":"Kameraga ruxsat berilmadi. Manzil satridagi qulf belgisidan kamera va mikrofonga ruxsat bering.")
-  :e&&e.name==='NotFoundError'?"Kamera topilmadi.":"Kamera ochilmadi: "+(e&&e.message||e);
- toast(m,6000);
+ const m=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')
+  ?(isIOS?"Kameraga ruxsat berilmadi. Sozlamalar → Safari → Kamera va Mikrofon → \"Ruxsat\". Keyin ilovani qayta oching.":"Kameraga ruxsat berilmadi. Manzil satridagi belgidan kamera va mikrofonga ruxsat bering.")
+  :e&&e.name==='NotFoundError'?"Kamera topilmadi.":e&&e.name==='NotReadableError'?"Kamerani boshqa ilova band qilgan. Uni yopib, qayta urinib ko'ring.":"Kamera ochilmadi: "+(e&&e.message||e);
+ toast(m,7000);
 }
+
+/* ---------- Kadrni yig'ish (kanvas) ---------- */
+// Video aynan tanlangan nisbatda yoziladi: kamera tasviri kanvasga chiziladi, kanvas yoziladi.
+function outSize(){
+ const [a,b]=S.ar.split(':').map(Number);const sh={720:720,1080:1080,2160:2160}[S.res]||1080;
+ let w,h;if(a<=b){w=sh;h=Math.round(sh*b/a)}else{h=sh;w=Math.round(sh*a/b)}
+ return[w&~1,h&~1];
+}
+function setupCanvas(){
+ if(recording())return;
+ const[w,h]=outSize();
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ cv.classList.toggle('mir',S.face==='user'&&!S.smir);
+ layoutCanvas();updateBadge();
+}
+function layoutCanvas(){
+ const W=innerWidth,H=innerHeight,k=Math.min(W/cv.width,H/cv.height);
+ const cw=Math.round(cv.width*k),ch=Math.round(cv.height*k);
+ cv.style.width=cw+'px';cv.style.height=ch+'px';
+ const g=$('grid');g.style.left=((W-cw)/2)+'px';g.style.top=((H-ch)/2)+'px';g.style.width=cw+'px';g.style.height=ch+'px';
+}
+function updateBadge(){
+ const sw=cam.videoWidth,sh=cam.videoHeight;
+ $('badge').textContent=`${S.ar} · ${cv.width}×${cv.height}`+(S.fps==='60'?' · 60':'');
+ $('badge').title=sw?`Kamera: ${sw}×${sh}`:'';
+}
+let drawId=0,drawRaf=0,lastSrc='';
+function drawFrame(){
+ const vw=cam.videoWidth,vh=cam.videoHeight,W=cv.width,H=cv.height;
+ if(!vw||!vh)return;
+ const key=vw+'x'+vh;if(key!==lastSrc){lastSrc=key;updateBadge();checkSrcQuality(vw,vh)}
+ ctx.setTransform(1,0,0,1,0,0);
+ if(S.smir&&S.face==='user')ctx.setTransform(-1,0,0,1,W,0);
+ const cover=Math.max(W/vw,H/vh),contain=Math.min(W/vw,H/vh);
+ if(S.fit==='full'){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=.35;const s0=cover*1.08;ctx.drawImage(cam,(W-vw*s0)/2,(H-vh*s0)/2,vw*s0,vh*s0);ctx.globalAlpha=1;
+  const s=contain*dz;ctx.drawImage(cam,(W-vw*s)/2,(H-vh*s)/2,vw*s,vh*s);
+ }else{
+  const s=cover*dz;ctx.drawImage(cam,(W-vw*s)/2,(H-vh*s)/2,vw*s,vh*s);
+ }
+}
+let warned='';
+function checkSrcQuality(vw,vh){
+ const need=Math.min(cv.width,cv.height),got=Math.min(vw,vh);
+ if(got<need*0.66&&warned!==vw+'x'+vh){warned=vw+'x'+vh;toast(`Kamera ${vw}×${vh} berdi — tanlangan sifatdan past. Sozlamalarda sifatni pasaytiring yoki orqa kamerani tanlang.`,5000)}
+}
+function startDraw(){
+ stopDraw();
+ if(cam.requestVideoFrameCallback){const f=()=>{drawFrame();drawId=cam.requestVideoFrameCallback(f)};drawId=cam.requestVideoFrameCallback(f)}
+ // Zaxira: ba'zi brauzerlarda kadr qayta chaqiruvi ishlamasa ham kanvas yangilanib turadi
+ const g=()=>{if(!cam.requestVideoFrameCallback||cam.paused)drawFrame();drawRaf=requestAnimationFrame(g)};drawRaf=requestAnimationFrame(g);
+}
+function stopDraw(){try{drawId&&cam.cancelVideoFrameCallback&&cam.cancelVideoFrameCallback(drawId)}catch(e){}drawId=0;cancelAnimationFrame(drawRaf)}
+$('badge').onclick=()=>{if(recording())return toast("Yozish paytida formatni o'zgartirib bo'lmaydi");S.ar=RATIOS[(RATIOS.indexOf(S.ar)+1)%RATIOS.length];save();setupCanvas();toast('Format: '+S.ar,900)};
 
 /* ---------- Yozish ekrani ---------- */
 let pos=0,playing=false,last=0,wake=null;
 async function startStage(){
  const s=cur();
  $('text').textContent=(s.text||'').trim()||"Matn bo'sh. Orqaga qaytib matn yozing.";
- pos=0;applyLook();show('stage');
+ pos=0;setupCanvas();applyLook();show('stage');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Bu brauzer kamerani qo'llamaydi. iPhone'da Safari'dan foydalaning.",6000);return}
  try{await openCam()}catch(e){camErr(e)}
  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
 }
 function applyLook(){
  const t=$('text'),p=$('prompt');
- t.style.fontSize=S.fs+'px';t.style.lineHeight=S.lh/100;t.style.textAlign=S.al;
+ t.style.fontSize=S.fs+'px';t.style.lineHeight=S.lh/100;t.style.textAlign=S.al;t.style.color=S.tc;
  t.style.paddingLeft=t.style.paddingRight=S.mg+'px';
  p.style.height=S.ph+'%';
- const a=S.dk/100;p.style.background=`linear-gradient(rgba(0,0,0,${a}) 75%,rgba(0,0,0,0))`;
+ const a=S.dk/100;p.style.background=`linear-gradient(rgba(0,0,0,${a}) 78%,rgba(0,0,0,0))`;
  const gy=readY();$('gline').style.top=gy+'px';$('gline').classList.toggle('hide',!S.gl);
  t.style.paddingTop=gy+'px';
+ const m=S.fd?`linear-gradient(to bottom,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) ${Math.max(0,gy-S.fs*1.2)}px,#000 ${gy}px,#000 100%)`:'none';
+ p.style.webkitMaskImage=m;p.style.maskImage=m;
  $('grid').classList.toggle('hide',!S.gr);
- $('fsl').textContent=S.fs+'px';$('spl').textContent=S.sp;
- draw();
+ $('fsl').textContent=S.fs;$('spl').textContent=S.sp;
+ layoutCanvas();draw();
 }
-function readY(){const p=$('prompt');const safe=parseFloat(getComputedStyle(p).paddingTop)||0;return Math.round(safe+Math.min(110,p.clientHeight*0.3||90))}
+function readY(){const safe=$('sat').offsetHeight||0;const p=$('prompt');return Math.round(safe+Math.max(60,Math.min(130,(p.clientHeight||innerHeight*.4)*0.3)))}
 function maxPos(){const t=$('text'),cs=getComputedStyle(t);return Math.max(0,t.scrollHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-S.fs*S.lh/100)}
 function draw(){
  const m=maxPos();pos=Math.max(0,Math.min(pos,m));
@@ -362,90 +487,120 @@ function draw(){
 }
 function loop(ts){
  if(!playing)return;
- if(last)pos+=(ts-last)/1000*S.sp*1.1;
+ if(last)pos+=Math.min(100,ts-last)/1000*S.sp*1.1;
  last=ts;
  if(pos>=maxPos()){draw();setPlay(false);return}
  draw();requestAnimationFrame(loop);
 }
-function setPlay(p){playing=p;last=0;$('xPlay').textContent=p?'❚❚':'▶';if(p)requestAnimationFrame(loop)}
+function setPlay(p){playing=p;last=0;$('xPlay').textContent=p?'❚❚':'▶';$('xPlay').setAttribute('aria-label',p?"Matnni to'xtatish":'Matnni boshlash');if(p)requestAnimationFrame(loop)}
 $('xPlay').onclick=()=>setPlay(!playing);
-$('xTop').onclick=()=>{pos=0;draw()};
-const chSp=d=>{S.sp=Math.max(5,Math.min(200,S.sp+d));save();applyLook();toast('Tezlik: '+S.sp,700)};
+$('xTop').onclick=()=>{if(recording()||paused())return togglePause();pos=0;draw()};
+const chSp=d=>{S.sp=Math.max(5,Math.min(200,S.sp+d));save();$('spl').textContent=S.sp;toast('Tezlik: '+S.sp,700)};
 const chFs=d=>{S.fs=Math.max(16,Math.min(80,S.fs+d));save();const r=pos/(maxPos()||1);applyLook();pos=r*maxPos();draw()};
 $('spm').onclick=()=>chSp(-5);$('spp').onclick=()=>chSp(5);
 $('fsm').onclick=()=>chFs(-2);$('fsp').onclick=()=>chFs(2);
-// Matnga tegish: bossa — to'xtaydi/davom etadi, sursa — aylantiradi
 let ty=null,moved=0,wasPlaying=false;
-$('prompt').addEventListener('pointerdown',e=>{ty=e.clientY;moved=0;wasPlaying=playing;$('prompt').setPointerCapture(e.pointerId)});
+$('prompt').addEventListener('pointerdown',e=>{ty=e.clientY;moved=0;wasPlaying=playing;try{$('prompt').setPointerCapture(e.pointerId)}catch(err){}});
 $('prompt').addEventListener('pointermove',e=>{if(ty===null)return;const d=ty-e.clientY;ty=e.clientY;moved+=Math.abs(d);if(moved>6){if(playing)setPlay(false);pos+=d;draw()}});
-$('prompt').addEventListener('pointerup',()=>{if(moved<=6)setPlay(!wasPlaying);else if(wasPlaying)setPlay(true);ty=null});
+$('prompt').addEventListener('pointerup',()=>{if(ty===null)return;if(moved<=6)setPlay(!wasPlaying);else if(wasPlaying)setPlay(true);ty=null});
 $('prompt').addEventListener('pointercancel',()=>{ty=null});
 $('prompt').addEventListener('wheel',e=>{pos+=e.deltaY;draw()},{passive:true});
 addEventListener('keydown',e=>{
- if($('stage').classList.contains('hide')||!$('sheet').classList.contains('hide'))return;
- const k=e.key;
+ if($('stage').classList.contains('hide')||!$('sheet').classList.contains('hide')||!$('dlg').classList.contains('hide'))return;
+ const k=e.key,step=S.fs*S.lh/100*3;
  if(k===' '){e.preventDefault();setPlay(!playing)}
  else if(k==='ArrowUp'){e.preventDefault();chSp(5)}else if(k==='ArrowDown'){e.preventDefault();chSp(-5)}
- else if(k==='PageDown'||k==='ArrowRight'){e.preventDefault();pos+=S.fs*S.lh/100*3;draw()}
- else if(k==='PageUp'||k==='ArrowLeft'){e.preventDefault();pos-=S.fs*S.lh/100*3;draw()}
+ else if(k==='PageDown'||k==='ArrowRight'){e.preventDefault();pos+=step;draw()}
+ else if(k==='PageUp'||k==='ArrowLeft'){e.preventDefault();pos-=step;draw()}
  else if(k==='Enter'){e.preventDefault();$('rec').click()}
 });
-$('xFlip').onclick=async()=>{if(recording())return toast("Yozish paytida kamerani almashtirib bo'lmaydi");S.face=S.face==='user'?'environment':'user';save();try{await openCam()}catch(e){camErr(e)}};
-$('xSet').onclick=()=>{if(recording()){openSheet();return}openSheet()};
+$('xFlip').onclick=async()=>{if(recording()||paused())return toast("Yozish paytida kamerani almashtirib bo'lmaydi");S.face=S.face==='user'?'environment':'user';save();try{await openCam()}catch(e){camErr(e)}};
+$('xSet').onclick=()=>openSheet();
 $('xBack').onclick=async()=>{
- if(recording()){if(!await ask("Yozish to'xtatilib, video saqlansinmi?","Saqlash"))return;rec.stop();return}
+ if(counting){counting=false;return}
+ if(recording()||paused()){if(!await ask("Yozish to'xtatilib, video saqlansinmi?","Saqlash"))return;stopRec();return}
  leaveStage();show('home');
 };
 function leaveStage(){setPlay(false);stopCam();try{wake?.release()}catch(e){}wake=null}
 let tt=0;function toast(m,ms=1600){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms)}
-addEventListener('resize',()=>{if(!$('stage').classList.contains('hide'))applyLook()});
-// iPhone ilovadan chiqilsa kamera o'chadi: shu paytgacha yozilganini saqlab qo'yamiz
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&recording()){try{rec.stop()}catch(e){}}});
-// iOS ovoz indikatorini faqat foydalanuvchi tegingandan keyin ishga tushiradi
+addEventListener('resize',()=>{if(!$('stage').classList.contains('hide')){applyLook()}});
+document.addEventListener('visibilitychange',async()=>{
+ if(document.visibilityState==='hidden'&&(recording()||paused())){stopRec();return}
+ if(document.visibilityState==='visible'&&!$('stage').classList.contains('hide')){
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  // iPhone ilovaga qaytganda kamerani qayta ochish kerak bo'lishi mumkin
+  const t=stream&&stream.getVideoTracks()[0];if(!t||t.readyState==='ended'){try{await openCam()}catch(e){camErr(e)}}else{try{await cam.play()}catch(e){}}
+ }
+});
 $('stage').addEventListener('pointerdown',()=>{try{actx&&actx.state==='suspended'&&actx.resume()}catch(e){}},true);
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!$('stage').classList.contains('hide')){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
 
 /* ---------- Yozib olish ---------- */
-let rec=null,chunks=[],mime='',t0=0,tick=0,counting=false;
-const recording=()=>rec&&rec.state==='recording';
+let rec=null,chunks=[],mime='',t0=0,pausedAt=0,pausedTotal=0,tick=0,counting=false,recStream=null;
+const recording=()=>!!rec&&rec.state==='recording';
+const paused=()=>!!rec&&rec.state==='paused';
+const elapsed=()=>((paused()?pausedAt:Date.now())-t0-pausedTotal)/1000;
 function pickMime(){
- const L=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ const L=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=h264,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
  return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
 }
 async function countdown(n){const c=$('count');c.classList.remove('hide');for(let i=n;i>0&&counting;i--){c.textContent=i;await new Promise(r=>setTimeout(r,1000))}c.classList.add('hide')}
+function setRecUI(){
+ const on=recording()||paused();
+ $('rec').classList.toggle('on',on);$('rec').setAttribute('aria-label',on?"Yozishni to'xtatish":'Yozishni boshlash');
+ $('time').classList.toggle('on',recording());$('time').classList.toggle('pz',paused());
+ $('xTop').textContent=on?(paused()?'⏵':'⏸'):'⤒';$('xTop').setAttribute('aria-label',on?(paused()?'Davom ettirish':'Pauza'):'Boshiga');
+ $('xTop').classList.toggle('on',paused());
+ $('badge').style.opacity=on?.5:1;
+}
+function togglePause(){
+ if(!rec)return;
+ try{
+  if(recording()){rec.pause();pausedAt=Date.now();setPlay(false);toast('Pauza',800)}
+  else if(paused()){pausedTotal+=Date.now()-pausedAt;rec.resume();if(S.as)setPlay(true)}
+ }catch(e){toast("Pauza bu qurilmada ishlamaydi")}
+ setRecUI();
+}
+function stopRec(){try{if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}}
 $('rec').onclick=async()=>{
  if(counting){counting=false;return}
- if(recording()){rec.stop();return}
+ if(recording()||paused()){stopRec();return}
  if(!stream){try{await openCam()}catch(e){return camErr(e)}}
  if(!window.MediaRecorder)return toast("Bu brauzer video yozishni qo'llamaydi. iOS 14.3+ Safari kerak.",5000);
+ if(!cv.captureStream)return toast("Bu brauzer kanvasdan video yozishni qo'llamaydi.",5000);
  try{actx&&actx.state==='suspended'&&actx.resume()}catch(e){}
  if(+S.cd){counting=true;await countdown(+S.cd);if(!counting)return;counting=false}
+ setupCanvas();
  mime=pickMime();
- const vb={720:6e6,1080:14e6,2160:40e6}[S.res]*(S.fps==='60'?1.5:1);
+ const px=cv.width*cv.height,base={720:6e6,1080:14e6,2160:40e6}[S.res]||14e6;
+ const vb=Math.round(base*Math.min(1,px/((S.res==='2160'?3840*2160:S.res==='720'?1280*720:1920*1080)))*(S.fps==='60'?1.5:1));
+ const vt=cv.captureStream(+S.fps).getVideoTracks()[0];
+ recStream=new MediaStream([vt,...stream.getAudioTracks()]);
  chunks=[];
- try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:vb,audioBitsPerSecond:192000}:{videoBitsPerSecond:vb})}
- catch(e){rec=new MediaRecorder(stream)}
+ const opt={videoBitsPerSecond:vb,audioBitsPerSecond:192000};if(mime)opt.mimeType=mime;
+ try{rec=new MediaRecorder(recStream,opt)}catch(e){try{rec=new MediaRecorder(recStream)}catch(e2){return toast('Yozishni boshlab bo\'lmadi: '+e2.message,5000)}}
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  rec.onstop=finish;
  rec.onerror=e=>toast('Yozishda xato: '+(e.error&&e.error.message||''),5000);
  rec.start();
- $('rec').classList.add('on');$('time').classList.add('on');
- t0=Date.now();clearInterval(tick);
- tick=setInterval(()=>{$('time').textContent=mmss((Date.now()-t0)/1000).padStart(5,'0')},250);
+ t0=Date.now();pausedTotal=0;clearInterval(tick);
+ tick=setInterval(()=>{$('time').textContent=mmss(elapsed()).padStart(5,'0')},250);
+ setRecUI();
  if(S.as)setPlay(true);
 };
 async function finish(){
- clearInterval(tick);$('rec').classList.remove('on');$('time').classList.remove('on');$('time').textContent='00:00';setPlay(false);
- const dur=(Date.now()-t0)/1000;
- const type=((rec&&rec.mimeType)||mime||'video/webm').split(';')[0]||'video/mp4';
+ clearInterval(tick);const dur=elapsed();
+ const W=cv.width,H=cv.height;
+ rec&&(rec.onstop=null);
+ const type=((rec&&rec.mimeType)||mime||'video/mp4').split(';')[0]||'video/mp4';
+ rec=null;setRecUI();$('time').textContent='00:00';setPlay(false);
+ try{recStream&&recStream.getVideoTracks().forEach(t=>t.stop())}catch(e){}recStream=null;
  const blob=new Blob(chunks,{type});chunks=[];
  if(!blob.size)return toast("Video bo'sh chiqdi. Qayta urinib ko'ring.",4000);
- const vt=stream&&stream.getVideoTracks()[0];const st=vt?vt.getSettings():{};
  const d=new Date(),p=n=>String(n).padStart(2,'0');
  const ext=type.includes('mp4')?'mp4':'webm';
  const v={id:'v'+d.getTime(),title:cur().title||'Video',name:`Suflyor_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`,
-  type,blob,size:blob.size,dur,created:d.getTime(),w:st.width,h:st.height};
- if(db)await vPut(v);else mem.unshift(v);
+  type,blob,size:blob.size,dur,created:d.getTime(),w:W,h:H,ar:S.ar};
+ let ok=false;if(db)ok=await vPut(v);if(!ok)mem.unshift(v);
  leaveStage();openResult(v);
 }
 
@@ -454,23 +609,23 @@ let rUrl=null,rV=null;
 function openResult(v){
  rV=v;if(rUrl)URL.revokeObjectURL(rUrl);rUrl=URL.createObjectURL(v.blob);
  $('out').src=rUrl;$('dl').href=rUrl;$('dl').download=v.name;
- const res=v.w&&v.h?`${Math.max(v.w,v.h)>=2000?'4K':Math.min(v.w,v.h)>=1000?'Full HD':'HD'} ${v.w}×${v.h}`:'';
- $('info').textContent=[res,mmss(v.dur),(v.size/1048576).toFixed(1)+' MB',v.name.split('.').pop().toUpperCase()].filter(Boolean).join(' · ');
+ const q=v.w&&v.h?(Math.min(v.w,v.h)>=2000?'4K':Math.min(v.w,v.h)>=1000?'Full HD':'HD')+` ${v.w}×${v.h}`:'';
+ $('info').textContent=[v.ar,q,mmss(v.dur),(v.size/1048576).toFixed(1)+' MB',v.name.split('.').pop().toUpperCase()].filter(Boolean).join(' · ');
  const file=new File([v.blob],v.name,{type:v.type});
- const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+ let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
  $('dSave').classList.toggle('hide',!can);
- $('dSave').onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toastHome('Ulashib bo\'lmadi: '+e.message)}};
+ $('dSave').onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('info').textContent="Ulashib bo'lmadi: "+e.message}};
  show('done');
 }
-function toastHome(m){$('info').textContent=m}
 $('dAgain').onclick=()=>{$('out').pause();startStage()};
-$('dHome').onclick=()=>{$('out').pause();tab=rV&&db?'V':tab;show('home')};
-$('dDel').onclick=async()=>{if(!await ask("Bu video o'chirilsinmi? Uni qaytarib bo'lmaydi.","O'chirish"))return;$('out').pause();if(db)await vDel(rV.id);else mem=mem.filter(x=>x!==rV);tab='V';show('home')};
+$('dHome').onclick=()=>{$('out').pause();tab='V';show('home')};
+$('dDel').onclick=async()=>{if(!await ask("Bu video o'chirilsinmi? Uni qaytarib bo'lmaydi.","O'chirish"))return;$('out').pause();if(db)await vDel(rV.id);mem=mem.filter(x=>x!==rV);tab='V';show('home')};
 
 /* ---------- Ishga tushirish ---------- */
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 idb().then(()=>{renderHome();try{navigator.storage?.persist?.()}catch(e){}});
 renderHome();
+window.__suflyor={S,setupCanvas,outSize};
 }
 </script>
 </body>
