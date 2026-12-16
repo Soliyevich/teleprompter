@@ -9,6 +9,11 @@ Matnni ekranda o'qib turib video yozish uchun ilova. Videoga hech qanday belgi (
 2. **Ulashish** (□↑) → **Bosh ekranga qo'shish**.
 3. Birinchi yozishda kamera va mikrofonga ruxsat bering.
 
+### Yoki o'rnatish fayli orqali
+1. iPhone Safari'da oching: https://soliyevich.github.io/teleprompter/Suflyor.mobileconfig → **Ruxsat**.
+2. **Sozlamalar** → tepada **"Profil yuklandi"** → **O'rnatish**.
+3. Bosh ekranda **Suflyor** paydo bo'ladi. O'chirish: Sozlamalar → Umumiy → VPN va qurilma boshqaruvi → Suflyor → Profilni o'chirish.
+
 ## Imkoniyatlar
 - Matnlar kutubxonasi, so'z soni va taxminiy davomiylik
 - Matn kameraga yaqin, tepada aylanadi; tezlik va shriftni yozish paytida o'zgartirish

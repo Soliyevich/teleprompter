@@ -1,5 +1,5 @@
 // Suflyor: internetsiz ham ochilishi uchun. Avval tarmoqdan, bo'lmasa keshdan.
-const C = "suflyor-v1";
+const C = "suflyor-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/suflyor-180.png", "./icons/suflyor-192.png", "./icons/suflyor-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
